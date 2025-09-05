@@ -1,0 +1,97 @@
+--// Load Rayfield Library
+local Rayfield = loadstring(game:HttpGet('https://raw.githubusercontent.com/shlexware/Rayfield/main/source'))()
+
+local Window = Rayfield:CreateWindow({
+    Name = "Leox Hub - Shipping Lanes",
+    LoadingTitle = "Leox Hub",
+    LoadingSubtitle = "by leoxzao",
+    ConfigurationSaving = {
+        Enabled = true,
+        FolderName = nil,
+        FileName = "LeoxHubConfig"
+    },
+    Discord = {
+        Enabled = false,
+        Invite = "",
+        RememberJoins = true
+    },
+    KeySystem = false
+})
+
+-- Tabs
+local FarmTab = Window:CreateTab("AutoFarm", 4483362458)
+local ShipTab = Window:CreateTab("Ship Controls", 4483362458)
+
+-- Variables
+getgenv().AutoFarm = false
+getgenv().FlyMode = false
+getgenv().FlySpeed = 100
+getgenv().ShipSpeed = 50
+
+-- Autofarm Toggle
+FarmTab:CreateToggle({
+    Name = "AutoFarm (Sail to Destination)",
+    CurrentValue = false,
+    Flag = "AutoFarm",
+    Callback = function(Value)
+        getgenv().AutoFarm = Value
+        while getgenv().AutoFarm do
+            task.wait(1)
+            -- Example Logic: Move ship to destination
+            local destination = workspace:FindFirstChild("DestinationMarker")
+            local ship = game.Players.LocalPlayer.Character
+            if destination and ship then
+                ship:MoveTo(destination.Position)
+            end
+        end
+    end,
+})
+
+-- Ship Speed Slider
+ShipTab:CreateSlider({
+    Name = "Ship Speed",
+    Range = {20, 200},
+    Increment = 10,
+    Suffix = "Speed",
+    CurrentValue = 50,
+    Flag = "ShipSpeed",
+    Callback = function(Value)
+        getgenv().ShipSpeed = Value
+        local humanoid = game.Players.LocalPlayer.Character:FindFirstChildOfClass("Humanoid")
+        if humanoid then
+            humanoid.WalkSpeed = Value
+        end
+    end,
+})
+
+-- Fly Mode Toggle
+ShipTab:CreateToggle({
+    Name = "Fly Mode",
+    CurrentValue = false,
+    Flag = "FlyMode",
+    Callback = function(Value)
+        getgenv().FlyMode = Value
+        local player = game.Players.LocalPlayer
+        local char = player.Character or player.CharacterAdded:Wait()
+
+        while getgenv().FlyMode do
+            task.wait()
+            char:TranslateBy(Vector3.new(0, 1, 0)) -- Move upward to simulate flight
+        end
+    end,
+})
+
+-- Fly Speed Slider
+ShipTab:CreateSlider({
+    Name = "Fly Speed",
+    Range = {50, 500},
+    Increment = 10,
+    Suffix = "Speed",
+    CurrentValue = 100,
+    Flag = "FlySpeed",
+    Callback = function(Value)
+        getgenv().FlySpeed = Value
+    end,
+})
+
+Rayfield:LoadConfiguration()
